@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление менеджерами и клиентами - Личный кабинет</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏦 Личный кабинет руководителя банковского отдела</h1>
+            <p class="subtitle">Управление менеджерами и назначение клиентов-юрлиц</p>
+        </header>
+
+        <div class="content">
+            <!-- Боковая панель навигации -->
+            <aside class="sidebar">
+                <nav class="nav">
+                    <button class="nav-btn active" data-view="managers">
+                        👥 Менеджеры
+                    </button>
+                    <button class="nav-btn" data-view="clients">
+                        🏢 Клиенты
+                    </button>
+                    <button class="nav-btn" data-view="profiles">
+                        📋 Профили
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Основное содержимое -->
+            <main class="main-content">
+                <!-- РАЗДЕЛ МЕНЕДЖЕРЫ -->
+                <section id="managers-view" class="view active">
+                    <div class="section-header">
+                        <h2>Менеджеры</h2>
+                        <button class="btn btn-primary" id="add-manager-btn">+ Добавить менеджера</button>
+                    </div>
+
+                    <div class="managers-grid" id="managers-list">
+                        <div class="loading">Загрузка...</div>
+                    </div>
+                </section>
+
+                <!-- РАЗДЕЛ КЛИЕНТЫ -->
+                <section id="clients-view" class="view">
+                    <div class="section-header">
+                        <h2>Клиенты-юрлица</h2>
+                        <button class="btn btn-primary" id="add-client-btn">+ Добавить клиента</button>
+                    </div>
+
+                    <div class="clients-table-wrapper">
+                        <table class="clients-table" id="clients-table">
+                            <thead>
+                                <tr>
+                                    <th>Наименование</th>
+                                    <th>Оргформа</th>
+                                    <th>Профиль обслуживания</th>
+                                    <th>Менеджер</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-tbody">
+                                <tr><td colspan="5" class="loading">Загрузка...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- РАЗДЕЛ ПРОФИЛИ -->
+                <section id="profiles-view" class="view">
+                    <div class="section-header">
+                        <h2>Профили обслуживания</h2>
+                        <button class="btn btn-primary" id="add-profile-btn">+ Добавить профиль</button>
+                    </div>
+
+                    <div class="profiles-list" id="profiles-list">
+                        <div class="loading">Загрузка...</div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Добавление/редактирование менеджера -->
+    <div id="manager-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="manager-modal-title">Добавить менеджера</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="manager-form" class="form">
+                <div class="form-group">
+                    <label for="manager-fullname">ФИО:</label>
+                    <input type="text" id="manager-fullname" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="manager-profile">Профиль обслуживания:</label>
+                    <select id="manager-profile" required>
+                        <option value="">Выберите профиль...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="manager-max-clients">Максимум клиентов:</label>
+                    <input type="number" id="manager-max-clients" min="1" value="10" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" id="manager-cancel-btn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Детали менеджера -->
+    <div id="manager-details-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 id="manager-details-title">Информация о менеджере</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="manager-info" id="manager-info"></div>
+
+                <h3>Клиенты менеджера</h3>
+                <div class="clients-for-manager" id="clients-for-manager">
+                    <div class="loading">Загрузка...</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="manager-details-close-btn">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Добавление/редактирование клиента -->
+    <div id="client-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="client-modal-title">Добавить клиента</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="client-form" class="form">
+                <div class="form-group">
+                    <label for="client-name">Наименование юрлица:</label>
+                    <input type="text" id="client-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="client-org-form">Организационная форма:</label>
+                    <input type="text" id="client-org-form" placeholder="ООО, ПАО, ИП и т.д." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="client-profile">Требуемый профиль обслуживания:</label>
+                    <select id="client-profile" required>
+                        <option value="">Выберите профиль...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="client-manager">Назначить менеджера:</label>
+                    <select id="client-manager" required>
+                        <option value="">Выберите менеджера...</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" id="client-cancel-btn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Редактирование клиента -->
+    <div id="edit-client-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редактировать клиента</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="edit-client-form" class="form">
+                <div class="form-group">
+                    <label for="edit-client-name">Наименование юрлица:</label>
+                    <input type="text" id="edit-client-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-client-org-form">Организационная форма:</label>
+                    <input type="text" id="edit-client-org-form" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-client-profile">Требуемый профиль обслуживания:</label>
+                    <select id="edit-client-profile" required>
+                        <option value="">Выберите профиль...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-client-manager">Назначить менеджера:</label>
+                    <select id="edit-client-manager" required>
+                        <option value="">Выберите менеджера...</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" id="edit-client-cancel-btn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Добавление профиля -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавить профиль обслуживания</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="profile-form" class="form">
+                <div class="form-group">
+                    <label for="profile-name">Название профиля:</label>
+                    <input type="text" id="profile-name" placeholder="Например: Консалтинг" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                    <button type="button" class="btn btn-secondary" id="profile-cancel-btn">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Уведомления -->
+    <div id="notification" class="notification"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
